@@ -1,0 +1,9 @@
+{
+ "makaut": {"name": "MAKAUT", "offset": 0.75, "multiplier": 10,
+            "weights": {"4": [1, 1, 1.5, 1.5], "lateral": [1, 1.5, 1.5], "3": [1, 1, 1]}},
+ "vtu_old": {"name": "VTU (2015-2021 schemes)", "offset": 0.75, "multiplier": 10},
+ "vtu_new": {"name": "VTU (2022 scheme onwards)", "offset": 0, "multiplier": 10},
+ "anna": {"name": "Anna University", "offset": 0, "multiplier": 10},
+ "x10": {"name": "Generic: GPA x 10", "offset": 0, "multiplier": 10},
+ "x9.5": {"name": "Generic: GPA x 9.5", "offset": 0, "multiplier": 9.5}
+}
