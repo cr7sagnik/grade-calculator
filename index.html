@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Student Toolkit</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat&family=Indie+Flower&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef3f8;--card:#fff;--ink:#14263d;--accent:#1f5fbf;--line:#b9c9dc}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1a2a;--card:#17263b;--ink:#e8eef7;--accent:#8ab8ff;--line:#3b5070;color-scheme:dark}}
+body{font:16px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink);max-width:38rem;margin:auto;padding:1rem}
+nav{display:flex;flex-wrap:wrap;gap:.4rem;margin:.5rem 0}
+nav a,.tabs button{color:var(--ink);background:none;border:1px solid var(--line);border-radius:4px;padding:.3rem .7rem;text-decoration:none;font:inherit;cursor:pointer}
+[aria-current]{border:2px solid var(--accent)!important;font-weight:700}
+form,section{background:var(--card);padding:1rem;margin-top:1rem;border-top:4px solid var(--accent)}
+label{display:block;margin-bottom:.8rem}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+input,select,textarea,button{box-sizing:border-box;width:100%;font:inherit;padding:.5rem;color:var(--ink);background:var(--card);border:1px solid var(--line)}
+form>button,section>button,.go{background:var(--accent);color:var(--card);font-weight:700;border:0}
+output{display:block;font-size:1.15rem;margin-top:1rem}output div{margin:.3rem 0}
+table{width:100%;border-collapse:collapse}th{text-align:left}td{padding:.2rem}
+.pills a{border-radius:999px}.formula{background:rgba(31,95,191,.12);padding:.6rem;border-radius:6px;margin-bottom:.8rem}
+.result{background:var(--accent);color:var(--card);padding:1rem;border-radius:8px}.result .big{font-size:2rem;font-weight:700}
+.reset{display:block;text-align:center;border:1px solid var(--line);padding:.5rem;color:var(--ink);text-decoration:none}
+@media print{nav,button{display:none}}
+#page-clock .tabs{display:flex;flex-wrap:wrap;gap:.4rem}#page-clock .tabs button{width:auto}#page-clock .big{font:700 2.2rem monospace;text-align:center}#page-clock .btns{display:flex;gap:.5rem}#page-clock .btns button{width:auto}#page-clock .face{display:block;margin:auto;width:min(80vw,300px)}.page[hidden]{display:none}</style>
+<h1>Student Toolkit</h1>
+<nav id="main"><a href="#grades">Grades</a> <a href="#notes">Notes</a> <a href="#clock">Clock</a></nav>
+
+<div class="page" id="page-grades">
+<nav id="gtabs"></nav>
+
+<div data-panel="sgpa">
+<form id="f-sgpa" novalidate>
+<h2>SGPA calculator</h2><p>Enter your subjects, credits and grade for one semester.</p>
+<table><thead><tr><th>Subject</th><th>Credits</th><th>Grade</th><th></th></tr></thead><tbody id="rows"></tbody></table><br>
+<button type="button" id="add">+ Add subject</button><br><br>
+<button>Calculate SGPA</button><div class="res"></div>
+</form></div>
+
+<div data-panel="ygpa">
+<h2>YGPA calculator</h2>
+<p>Enter the SGPA for both semesters in one academic year. Semester credits are optional; if supplied, both are required and the result is credit-weighted.</p>
+<form id="f-ygpa">
+<div class="row"><label>Semester 1 SGPA<input name="s1" type="number" min="0" max="10" step="0.01" required placeholder="e.g. 8.20"></label>
+<label>Semester 1 credits (optional)<input name="c1" type="number" min="0.5" max="100" step="0.5" placeholder="e.g. 20"></label></div>
+<div class="row"><label>Semester 2 SGPA<input name="s2" type="number" min="0" max="10" step="0.01" required placeholder="e.g. 8.60"></label>
+<label>Semester 2 credits (optional)<input name="c2" type="number" min="0.5" max="100" step="0.5" placeholder="e.g. 22"></label></div>
+<button>Calculate YGPA</button><div class="res"></div>
+</form></div>
+
+<div data-panel="cgpa">
+<p>Type one SGPA and everything else is calculated.</p>
+<nav id="courses"></nav>
+<form id="f-cgpa" novalidate>
+<div class="row"><label>Your SGPA<input name="sgpa" inputmode="decimal" placeholder="e.g. 8.40"></label>
+<label>Semesters completed (default: all)<input name="done" inputmode="numeric"></label></div>
+<details><summary>Or enter each semester separately</summary><br><div id="sems"></div></details><br>
+<label>University<select name="uni"></select></label>
+<div class="row"><label>Custom: subtract<input name="offset" placeholder="0"></label>
+<label>Custom: multiply by<input name="multiplier" placeholder="10"></label></div>
+<details><summary>Percentile (needs class data)</summary><br>
+<div class="row"><label>Your rank<input name="rank" inputmode="numeric"></label>
+<label>Class size<input name="total" inputmode="numeric"></label></div>
+<label>Or paste classmates' SGPA/CGPA values<textarea name="scores" rows="3"></textarea></label></details><br>
+<div class="row"><label>Target CGPA (optional)<input name="target" inputmode="decimal"></label>
+<label>Semesters left<input name="remaining" inputmode="numeric"></label></div>
+<label>Placement minimum % (optional)<input name="minpct" inputmode="decimal"></label>
+<button>Calculate</button><div class="res"></div>
+</form></div>
+
+<div data-panel="convert">
+<h2>Convert GPA ↔ percentage</h2>
+<nav class="pills" id="pills"></nav><nav id="modes"></nav>
+<form id="f-convert" novalidate>
+<div class="formula">Formula: <b id="formula"></b></div>
+<div class="row" id="custom"><label>Subtract<input name="offset" placeholder="0"></label>
+<label>Multiply by<input name="multiplier" placeholder="10"></label></div>
+<label><span id="vlabel"></span><input name="value" inputmode="decimal"></label>
+<div class="row"><button>Calculate</button><button type="reset">Reset</button></div><div class="res"></div>
+</form></div>
+<p style="font-size:.85rem">Calculated in your browser and not stored. Formulas differ by university and batch; check your regulations.</p>
+</div>
+
+<div class="page" id="page-notes" hidden><section><h2>Typed → handwritten</h2>
+<textarea id="txt" rows="6" placeholder="Type your notes"></textarea>
+<div class="row"><label>Style<select id="font"><option>Caveat</option><option>Indie Flower</option></select></label>
+<label>Ink<input type="color" id="ink" value="#1a2a6c"></label></div>
+<button class="go" id="draw">Make handwritten page</button><br><br>
+<canvas id="cv" style="max-width:100%"></canvas><br><a id="dl" download="notes.png">Download PNG</a></section>
+</div>
+<div class="page" id="page-clock" hidden>
+<div class="tabs"><button data-tab="clock" aria-current="true">Clock</button><button data-tab="world">World</button><button data-tab="alarm">Alarm</button><button data-tab="stopwatch">Stopwatch</button><button data-tab="timer">Timer</button></div>
+<p id="ring" role="alert"></p>
+<section id="clock"><svg class="face" viewBox="0 0 200 200" stroke-linecap="round"><circle cx="100" cy="100" r="95" fill="none" stroke="currentColor" stroke-width="3"/><g id="ticks"></g>
+<line id="hh" x1="100" y1="100" x2="100" y2="60" stroke="currentColor" stroke-width="6"/><line id="mh" x1="100" y1="100" x2="100" y2="38" stroke="currentColor" stroke-width="4"/><line id="sh" x1="100" y1="112" x2="100" y2="25" stroke="#d33" stroke-width="2"/></svg>
+<div class="big" id="dig"></div><p id="date" style="text-align:center"></p><label>Time zone<select id="tz"></select></label></section>
+<section id="world" hidden><div id="wl"></div><label>Add a city / zone<select id="wz"></select></label><button class="go" id="wadd">Add</button></section>
+<section id="alarm" hidden><div class="row"><label>Time<input type="time" id="at"></label><label>Label<input id="al"></label></div><button class="go" id="aadd">Add alarm</button><div id="alist"></div></section>
+<section id="stopwatch" hidden><div class="big" id="swd">00:00.00</div><div class="btns"><button class="go" id="sws">Start</button><button id="swl">Lap</button><button id="swr">Reset</button></div><ol id="laps"></ol></section>
+<section id="timer" hidden><div class="row"><label>Minutes<input type="number" id="tmm" value="5" min="0"></label><label>Seconds<input type="number" id="tms2" value="0" min="0" max="59"></label></div><div class="big" id="tmd">05:00</div><div class="btns"><button class="go" id="tms">Start</button><button id="tmr">Reset</button></div></section>
+</div>
+
+<script>
+// ---- formulas (port of calc.py and app.py) ----
+const UNIS={"makaut": {"name": "MAKAUT", "offset": 0.75, "multiplier": 10, "weights": {"4": [1, 1, 1.5, 1.5], "lateral": [1, 1.5, 1.5], "3": [1, 1, 1]}}, "vtu_old": {"name": "VTU (2015-2021 schemes)", "offset": 0.75, "multiplier": 10}, "vtu_new": {"name": "VTU (2022 scheme onwards)", "offset": 0, "multiplier": 10}, "anna": {"name": "Anna University", "offset": 0, "multiplier": 10}, "x10": {"name": "Generic: GPA x 10", "offset": 0, "multiplier": 10}, "x9.5": {"name": "Generic: GPA x 9.5", "offset": 0, "multiplier": 9.5}};
+const GRADES={O:10,E:9,A:8,B:7,C:6,D:5,F:0};
+const COURSES={'4':['4-year',1,8],lateral:['Lateral entry',3,8],'3':['3-year',1,6]};
+const fail=m=>{throw new Error(m)};
+function number(t,low=0,high=10){const s=String(t??'').trim(),v=Number(s);
+ if(!/^[+-]?(\d+(\.\d*)?|\.\d+)(e[+-]?\d+)?$/i.test(s))fail(`'${t??''}' is not a number.`);
+ if(!Number.isFinite(v)||v<low||v>high)fail(`${t} must be between ${low} and ${high}.`);return v}
+const words=t=>t.replace(/,/g,' ').split(/\s+/).filter(Boolean);
+// same summation and rounding as Python
+const sum=a=>{let s=0,c=0;for(const x of a){const t=s+x;c+=Math.abs(s)>=Math.abs(x)?(s-t)+x:(x-t)+s;s=t}return s+c};
+const f2=v=>{if(Math.abs(v*8%2)===1){let n=Math.floor(v*100);if(n%2)n++;return (n/100).toFixed(2)}return v.toFixed(2)};
+const toPct=(g,o,m)=>Math.min(100,Math.max(0,(number(g)-o)*m));
+const toGpa=(p,o,m)=>Math.min(10,number(p,0,100)/m+o);
+const scheme=(uni,f)=>uni==='custom'?[number(f.offset||0,0,5),number(f.multiplier||10,1,25)]:[UNIS[uni].offset,UNIS[uni].multiplier];
+
+function solveSgpa(rows){ // rows: [credits, grade]
+ if(rows.some(([c])=>!c.trim()))fail('Enter credits for every subject.');
+ let total=0,credits=0;
+ for(const [c,g] of rows){const p=words(`${c} ${g}`);if(p.length!==2)fail(`Write each line as 'credits grade': ${c} ${g}`);
+  const n=number(p[0],.5,100);total+=n*(GRADES[p[1].toUpperCase()]??number(p[1]));credits+=n}
+ if(!credits)fail('Enter at least one line.');
+ const s=total/credits;
+ return [`Your SGPA: ${f2(s)} / 10`,`Total credits: ${Number(sum(rows.map(r=>Number(r[0]))).toPrecision(6))}`,
+  `Equivalent percentage (MAKAUT formula): ${f2(toPct(s,UNIS.makaut.offset,UNIS.makaut.multiplier))}%`]}
+
+function solveYgpa(f){
+ const a=number(f.s1),b=number(f.s2),c1=(f.c1||'').trim(),c2=(f.c2||'').trim();
+ let w1=1,w2=1;
+ if(c1||c2){if(!c1||!c2)fail('Enter credits for both semesters, or leave both credit boxes empty.');w1=number(c1,.5,100);w2=number(c2,.5,100)}
+ const out=[`Your YGPA: ${f2((a*w1+b*w2)/(w1+w2))} / 10`];
+ return out.concat(c1&&c2?[`Total semester credits: ${Number((w1+w2).toPrecision(6))}`,'Calculated using semester-credit weighting.']:['Calculated with equal weight for both semesters.'])}
+
+function solveConvert(f,mode,uni){const [o,m]=scheme(uni,f);
+ return [mode==='pct'?`GPA: ${f2(toGpa(f.value,o,m))}`:`Percentage: ${f2(toPct(f.value,o,m))}%`]}
+
+function report(labels,sgpas,credits,course,weights){
+ const rows=[];let gap=false;
+ labels.forEach((lab,i)=>{const s=sgpas[i].trim(),c=credits[i].trim();
+  if(!s){if(c)fail(`Semester ${lab}: credits given but SGPA is empty.`);gap=true;return}
+  if(gap)fail(`Semester ${lab} is filled but an earlier semester is empty.`);
+  rows.push([number(s),c?number(c,.5,100):null])});
+ if(!rows.length)fail('Enter at least one SGPA.');
+ const given=rows.filter(r=>r[1]!==null).length;
+ if(given&&given<rows.length)fail('Enter credits for every semester, or leave all credit boxes empty.');
+ const w=rows.map(r=>r[1]||1),cgpa=sum(rows.map((r,i)=>r[0]*w[i]))/sum(w),first=course==='lateral'?2:1,years=[];
+ for(let i=0;i<rows.length-1;i+=2)years.push([first+i/2,(rows[i][0]*w[i]+rows[i+1][0]*w[i+1])/(w[i]+w[i+1])]);
+ const dgpa=years.length===weights.length?sum(years.map((y,i)=>y[1]*weights[i]))/sum(weights):null;
+ return {semesters:rows.length,sgpas:rows.map(r=>r[0]),cgpa,years,dgpa,total:weights.length}}
+
+function build(course,f){
+ const [,a,b]=COURSES[course],sems=Array.from({length:b-a+1},(_,i)=>a+i),uni=f.uni||'makaut';
+ const sc=scheme(uni,f),weights=UNIS[uni]?.weights?.[course]||Array(sems.length/2).fill(1);
+ const single=(f.sgpa||'').trim(),out=[];
+ let rows=sems.map(n=>f['s'+n]||''),credits=sems.map(n=>f['c'+n]||'');
+ if(single){
+  if([...rows,...credits].some(v=>v.trim()))fail('Use either the single SGPA box or the semester boxes, not both.');
+  const done=Math.trunc(number(f.done||sems.length,1,sems.length));
+  rows=sems.map((_,i)=>i<done?single:'');credits=sems.map(()=>'');
+  out.push(`Assuming an SGPA of ${f2(number(single))} in each of ${done} semester(s).`)}
+ const r=report(sems,rows,credits,course,weights);
+ out.push(`CGPA after ${r.semesters} semester(s): ${f2(r.cgpa)}`);
+ r.years.forEach(([y,v])=>out.push(`YGPA (Year ${y}): ${f2(v)}`));
+ const base=r.dgpa??r.cgpa,pct=toPct(base,...sc);
+ if(r.dgpa===null)out.push(`DGPA: available once all ${r.total} years are complete`,`Percentage so far (from CGPA): ${f2(pct)}%`);
+ else out.push(`DGPA: ${f2(r.dgpa)}`,`Final percentage (from DGPA): ${f2(pct)}%`);
+ out.push('Percentage by formula: '+Object.values(UNIS).map(u=>`${u.name} ${f2(toPct(base,u.offset,u.multiplier))}%`).join(' | '));
+ const rank=(f.rank||'').trim(),total=(f.total||'').trim();
+ if(rank||total){if(!(rank&&total))fail('Enter both your rank and the class size.');
+  const t=Math.trunc(number(total,1,1e8));
+  out.push(`Percentile (rank ${rank} of ${total}): ${f2((t-Math.trunc(number(rank,1,t)))/t*100)}`)}
+ if((f.scores||'').trim()){const v=words(f.scores).map(x=>number(x,0,1e5));if(!v.length)fail('Enter the class scores.');
+  out.push(`Percentile among class scores: ${f2(v.filter(x=>x<r.cgpa).length/v.length*100)}`)}
+ if(f.target){const left=Math.trunc(number(f.remaining||sems.length-r.semesters,1,8)),t=number(f.target);
+  const need=(t*(r.semesters+left)-r.cgpa*r.semesters)/left;
+  out.push(need<=0?'Target: already guaranteed':need>10?`Target: not reachable (needs ${f2(need)})`:
+   `Target: you need an average SGPA of ${f2(need)} over the next ${left} semester(s)`)}
+ if(f.minpct){const m=number(f.minpct,0,100);out.push(`Placement cut-off ${m}%: ${pct>=m?'meets it':'below it'} (${f2(pct)}%)`)}
+ const step=260/Math.max(1,r.sgpas.length-1);
+ return {out,dots:r.sgpas.map((s,i)=>[30+i*step,110-s*10,s.toFixed(1),sems[i]])}}
+
+// ---- page ----
+(()=>{
+const $=i=>document.getElementById(i),state={tab:'sgpa',course:'4',uni:'makaut',mode:'gpa'};
+const TABS=[['sgpa','SGPA calculator'],['ygpa','YGPA calculator'],['cgpa','CGPA, DGPA & percentile'],['convert','Convert GPA / %']];
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
+function choices(box,list,key){$(box).replaceChildren(...list.map(([v,t])=>{const a=el('a',t);a.href='#grades';
+ if(state[key]===v)a.setAttribute('aria-current','page');a.onclick=e=>{e.preventDefault();state[key]=v;draw(key)};return a}))}
+function draw(changed){
+ choices('gtabs',TABS,'tab');choices('courses',['4','lateral','3'].map(k=>[k,COURSES[k][0]]),'course');
+ choices('pills',[...Object.entries(UNIS).map(([k,u])=>[k,u.name]),['custom','Custom']],'uni');
+ choices('modes',[['gpa','GPA → %'],['pct','% → GPA']],'mode');
+ document.querySelectorAll('[data-panel]').forEach(p=>p.hidden=p.dataset.panel!==state.tab);
+ const u=UNIS[state.uni];
+ $('formula').textContent=!u?'your own (fill the boxes)':u.offset?`(GPA − ${u.offset}) × ${u.multiplier}`:`GPA × ${u.multiplier}`;
+ $('custom').hidden=!!u;
+ $('vlabel').textContent=state.mode==='gpa'?'Your SGPA / CGPA / DGPA (0–10)':'Your percentage (0–100)';
+ if(changed==='course')semesters();
+ if(changed==='uni'||changed==='mode')$('f-convert').querySelector('.res').replaceChildren()}
+function semesters(){const [,a,b]=COURSES[state.course];let h='';
+ for(let n=a;n<=b;n++)h+=`<div class="row"><label>Semester ${n} SGPA<input name="s${n}" inputmode="decimal"></label><label>Credits (optional)<input name="c${n}" inputmode="decimal"></label></div>`;
+ $('sems').innerHTML=h;$('f-cgpa').querySelector('.res').replaceChildren()}
+function row(i){const tr=el('tr');tr.innerHTML=`<td><input name="sub" value="Subject ${i}"></td><td><input name="cr" inputmode="decimal" value="4"></td>
+<td><select name="gr">${Object.entries(GRADES).map(([l,p])=>`<option value="${l}"${l==='A'?' selected':''}>${l} (${p})</option>`).join('')}</select></td>
+<td><button type="button" class="del" style="width:auto" aria-label="Delete subject">✕</button></td>`;$('rows').appendChild(tr)}
+[1,2,3].forEach(row);
+$('add').onclick=()=>row($('rows').children.length+1);
+$('rows').onclick=e=>{if(e.target.classList.contains('del')&&$('rows').children.length>1)e.target.closest('tr').remove()};
+const sel=$('f-cgpa').elements.uni;
+[...Object.entries(UNIS).map(([k,u])=>[k,u.name]),['custom','Custom formula']].forEach(([k,n])=>sel.add(new Option(n,k)));
+function wire(id,solve,big){const form=$(id),res=form.querySelector('.res');
+ form.onsubmit=e=>{e.preventDefault();res.replaceChildren();
+  try{const r=solve(Object.fromEntries(new FormData(form)),form),lines=r.out||r,o=el('output',null,big?'result':'');
+   lines.forEach((l,i)=>o.appendChild(el('div',l,big&&!i?'big':'')));res.appendChild(o);
+   if(r.dots){res.insertAdjacentHTML('beforeend',`<svg viewBox="0 0 320 130" role="img" aria-label="SGPA per semester"><line x1="20" y1="110" x2="310" y2="110" stroke="currentColor"/><polyline fill="none" stroke="var(--accent)" stroke-width="2" points="${r.dots.map(d=>d[0].toFixed(0)+','+d[1].toFixed(0)).join(' ')}"/>${r.dots.map(([x,y,s,n])=>`<circle cx="${x}" cy="${y}" r="3" fill="var(--accent)"/><text x="${x}" y="${y-7}" font-size="9" text-anchor="middle" fill="currentColor">${s}</text><text x="${x}" y="124" font-size="9" text-anchor="middle" fill="currentColor">S${n}</text>`).join('')}</svg>`);
+    const p=el('button','Save as PDF / Print');p.type='button';p.onclick=()=>print();res.appendChild(p)}
+  }catch(err){const p=el('p',err.message);p.setAttribute('role','alert');res.appendChild(p)}};
+ form.onreset=()=>res.replaceChildren()}
+wire('f-sgpa',(_,form)=>{const c=[...form.querySelectorAll('[name=cr]')],g=[...form.querySelectorAll('[name=gr]')];return solveSgpa(c.map((x,i)=>[x.value,g[i].value]))},true);
+wire('f-ygpa',solveYgpa,true);
+wire('f-cgpa',f=>build(state.course,f));
+wire('f-convert',f=>solveConvert(f,state.mode,state.uni),true);
+function route(){const h=['notes','clock'].includes(location.hash.slice(1))?location.hash.slice(1):'grades';
+ document.querySelectorAll('.page').forEach(p=>p.hidden=p.id!=='page-'+h);
+ document.querySelectorAll('#main a').forEach(a=>a.toggleAttribute('aria-current',a.hash==='#'+h))}
+onhashchange=route;route();semesters();draw();
+})();
+</script>
+<script>(()=>{
+const $=i=>document.getElementById(i);
+$('draw').onclick=async()=>{const font=$('font').value,W=800,L=38,P=50,c=$('cv'),x=c.getContext('2d');
+ await document.fonts.load(`28px "${font}"`);x.font=`28px "${font}"`;const lines=[];
+ $('txt').value.split('\n').forEach(p=>{let l='';p.split(' ').forEach(w=>{const t=l?l+' '+w:w;if(l&&x.measureText(t).width>W-2*P){lines.push(l);l=w}else l=t});lines.push(l)});
+ c.width=W;c.height=Math.max(400,2*P+lines.length*L);x.fillStyle='#fffef5';x.fillRect(0,0,W,c.height);
+ x.strokeStyle='#a8c4e0';for(let y=P+L;y<c.height;y+=L){x.beginPath();x.moveTo(0,y);x.lineTo(W,y);x.stroke()}
+ x.strokeStyle='#e08a8a';x.beginPath();x.moveTo(40,0);x.lineTo(40,c.height);x.stroke();
+ x.font=`28px "${font}"`;x.fillStyle=$('ink').value;lines.forEach((l,i)=>x.fillText(l,P+8,P+L*(i+1)-8+Math.random()*2-1));
+ $('dl').href=c.toDataURL()};
+})();</script>
+<script>(()=>{
+const $=i=>document.getElementById(i),pad=n=>String(n).padStart(2,'0'),ld=k=>{try{return JSON.parse(localStorage[k])}catch(e){return null}};
+let actx;const wake=()=>{actx=actx||new AudioContext();actx.resume()};
+function beep(m){wake();const o=actx.createOscillator();o.connect(actx.destination);o.frequency.value=880;o.start();o.stop(actx.currentTime+1.5);$('ring').textContent='⏰ '+m}
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('#page-clock section').forEach(s=>s.hidden=s.id!==b.dataset.tab);
+ document.querySelectorAll('[data-tab]').forEach(x=>x.toggleAttribute('aria-current',x===b));$('ring').textContent=''});
+let ticks='';for(let i=0;i<12;i++)ticks+=`<line x1="100" y1="10" x2="100" y2="${i%3?18:24}" transform="rotate(${i*30} 100 100)" stroke="currentColor" stroke-width="3"/>`;$('ticks').innerHTML=ticks;
+const Z=Intl.supportedValuesOf('timeZone'),here=Intl.DateTimeFormat().resolvedOptions().timeZone;
+['tz','wz'].forEach(i=>$(i).innerHTML=Z.map(z=>`<option${z===here?' selected':''}>${z}</option>`).join(''));
+const parts=(z,d=new Date())=>Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:z,hour:'numeric',minute:'numeric',second:'numeric',hour12:false}).formatToParts(d).filter(p=>p.type!='literal').map(p=>[p.type,+p.value]));
+const hms=p=>`${pad(p.hour%24)}:${pad(p.minute)}:${pad(p.second)}`;
+let wl=ld('wl')||['UTC','America/New_York','Europe/London','Asia/Tokyo'],al=ld('al')||[];
+function renderW(){$('wl').innerHTML=wl.map((z,i)=>`<div class="row" style="margin:.4rem 0"><span>${z}</span><span><b data-z="${z}"></b> <button style="width:auto" data-rm="${i}">×</button></span></div>`).join('');
+ document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{wl.splice(+b.dataset.rm,1);localStorage.wl=JSON.stringify(wl);renderW()})}
+$('wadd').onclick=()=>{if(!wl.includes($('wz').value))wl.push($('wz').value);localStorage.wl=JSON.stringify(wl);renderW()};
+function renderA(){$('alist').innerHTML=al.map((a,i)=>`<div class="row" style="margin:.4rem 0"><span>${a.t} ${a.l||''}</span><button style="width:auto" data-da="${i}">Delete</button></div>`).join('');
+ document.querySelectorAll('[data-da]').forEach(b=>b.onclick=()=>{al.splice(+b.dataset.da,1);localStorage.al=JSON.stringify(al);renderA()})}
+$('aadd').onclick=()=>{if(!$('at').value)return;wake();al.push({t:$('at').value,l:$('al').value});localStorage.al=JSON.stringify(al);renderA()};
+let sw={t:0,run:0,s:0};const swNow=()=>sw.t+(sw.run?performance.now()-sw.s:0),
+ fmt=ms=>`${pad(Math.floor(ms/60000))}:${pad(Math.floor(ms/1000)%60)}.${pad(Math.floor(ms/10)%100)}`;
+$('sws').onclick=()=>{if(sw.run)sw.t+=performance.now()-sw.s;else sw.s=performance.now();sw.run=!sw.run;$('sws').textContent=sw.run?'Stop':'Start'};
+$('swl').onclick=()=>{if(swNow())$('laps').insertAdjacentHTML('afterbegin',`<li>${fmt(swNow())}</li>`)};
+$('swr').onclick=()=>{sw={t:0,run:0,s:0};$('laps').innerHTML='';$('sws').textContent='Start'};
+let tm={left:0,end:0,run:0};const tmShow=ms=>{const s=Math.ceil(ms/1000);return pad(Math.floor(s/60))+':'+pad(s%60)};
+$('tms').onclick=()=>{if(tm.run){tm.left=tm.end-Date.now();tm.run=0}else{if(!tm.left)tm.left=(+$('tmm').value*60+ +$('tms2').value)*1000;if(tm.left<=0)return;wake();tm.end=Date.now()+tm.left;tm.run=1}$('tms').textContent=tm.run?'Pause':'Start'};
+$('tmr').onclick=()=>{tm={left:0,end:0,run:0};$('tms').textContent='Start'};
+let last='';
+function tick(){const now=new Date(),p=parts($('tz').value,now);
+ $('sh').setAttribute('transform',`rotate(${p.second*6} 100 100)`);$('mh').setAttribute('transform',`rotate(${p.minute*6+p.second/10} 100 100)`);$('hh').setAttribute('transform',`rotate(${(p.hour%12)*30+p.minute/2} 100 100)`);
+ $('dig').textContent=hms(p);$('date').textContent=now.toLocaleDateString('en-IN',{timeZone:$('tz').value,dateStyle:'full'});
+ document.querySelectorAll('[data-z]').forEach(e=>e.textContent=hms(parts(e.dataset.z,now)));
+ const hm=pad(now.getHours())+':'+pad(now.getMinutes());if(hm!==last){last=hm;al.filter(a=>a.t===hm).forEach(a=>beep(a.l||hm))}
+ $('swd').textContent=fmt(swNow());
+ if(tm.run){const l=tm.end-Date.now();if(l<=0){tm={left:0,end:0,run:0};$('tms').textContent='Start';beep('Timer finished')}else $('tmd').textContent=tmShow(l)}
+ else $('tmd').textContent=tm.left?tmShow(tm.left):tmShow((+$('tmm').value*60+ +$('tms2').value)*1000)}
+renderW();renderA();setInterval(tick,250);tick();
+})();</script>
+</html>
